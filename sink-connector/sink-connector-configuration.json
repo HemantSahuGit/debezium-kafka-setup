@@ -1,0 +1,32 @@
+{
+  "name": "mysql-sink-connector",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
+
+    "connection.url": "jdbc:mysql://mysql:3306/airbnb?allowPublicKeyRetrieval=true&useSSL=false",
+    "connection.user": "root",
+    "connection.password": "root",
+
+    "topics": "postgres.airbnb.hosts,postgres.airbnb.listings,postgres.airbnb.bookings",
+
+    "insert.mode": "upsert",
+    "pk.mode": "record_key",
+    "pk.fields": "host_id,listing_id,booking_id",
+
+    "auto.create": "false",
+    "auto.evolve": "false",
+
+    "table.name.format": "${topic}",
+
+    "transforms": "unwrap,extractTopic",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "rewrite",
+    "transforms.extractTopic.type": "org.apache.kafka.connect.transforms.ReplaceField$Value",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}
